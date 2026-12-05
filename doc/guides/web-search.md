@@ -8,13 +8,14 @@ An LLM only knows what it was trained on, so it can't tell you about a library r
 
 ## Choosing a Search Provider
 
-The default provider is DuckDuckGo, which works without an API key. Tavily and Serply need one, and if it isn't set, every search fails.
+The default provider is DuckDuckGo, which works without an API key. WebRouter also works without one, through the [WebRouter](https://github.com/Nimbleway/webrouter) command line tool. Tavily and Serply need a key, and if it isn't set, every search fails.
 
 | Adapter | API key | Notes |
 |---|---|---|
 | `duckduckgo` | None | The default. Reads DuckDuckGo's HTML results page. Ignores every search option |
 | `tavily` | `TAVILY_API_KEY` | Returns relevant chunks from each result |
 | `serply` | `SERPLY_API_KEY` | Google results. Returns at most 10 per search |
+| `webrouter` | None | Runs the `webrouter` command, which picks a free search backend and returns page text for each result |
 
 To pick one:
 
@@ -46,6 +47,23 @@ require("codecompanion").setup({
         ["web_search"] = {
           opts = {
             adapter = "serply",
+          },
+        },
+      },
+    },
+  },
+})
+```
+
+```lua [WebRouter]
+-- Needs the webrouter command: uv tool install webrouter
+require("codecompanion").setup({
+  interactions = {
+    chat = {
+      tools = {
+        ["web_search"] = {
+          opts = {
+            adapter = "webrouter",
           },
         },
       },
@@ -117,7 +135,7 @@ The search runs without asking for your approval. The results go back to the LLM
 
 ### Search Options
 
-The tool passes the options in `opts.opts` to the adapter. The defaults are below, and only apply to Tavily and Serply:
+The tool passes the options in `opts.opts` to the adapter. The defaults are below, and only apply to Tavily, Serply and WebRouter:
 
 ```lua
 require("codecompanion").setup({
@@ -143,14 +161,15 @@ require("codecompanion").setup({
 
 | Option | Adapter | Description |
 |---|---|---|
-| `max_results` | Tavily, Serply | Number of results to return |
+| `max_results` | Tavily, Serply, WebRouter | Number of results to return |
 | `topic` | Tavily, Serply | `"news"` searches news only |
-| `time_range` | Tavily, Serply | Only return results from the last `"day"`, `"week"`, `"month"` or `"year"` |
+| `time_range` | Tavily, Serply, WebRouter | Only return results from the last `"day"`, `"week"`, `"month"` or `"year"` |
 | `search_depth` | Tavily | `"advanced"` returns more relevant chunks, at a higher cost per search |
 | `chunks_per_source` | Tavily | Number of chunks taken from each result |
 | `days` | Tavily | How far back a `"news"` search goes (default `7`) |
 | `gl` | Serply | Country to search from, such as `"gb"` |
 | `hl` | Serply | Interface language, such as `"en"` |
+| `max_cost` | WebRouter | Most to spend per search, in US dollars. The default `0` keeps WebRouter on free backends, even when a provider key such as `TAVILY_API_KEY` is set |
 
 ## Provider Web Search
 

@@ -288,6 +288,7 @@ The [web_search](/usage/chat-buffer/agents-tools#web-search) tool searches with 
 | `jina` | API key optional |
 | `serply` | Needs `SERPLY_API_KEY` |
 | `tavily` | Needs `TAVILY_API_KEY` |
+| `webrouter` | No API key needed. Runs the `webrouter` command |
 
 To change the adapter, and pass options to it:
 

@@ -1,4 +1,4 @@
-*codecompanion.txt*        For NVIM v0.12        Last change: 2026 December 04
+*codecompanion.txt*        For NVIM v0.12        Last change: 2026 December 05
 
 ==============================================================================
 Table of Contents                            *codecompanion-table-of-contents*
@@ -2773,8 +2773,10 @@ adapter.
 
 CHOOSING A SEARCH PROVIDER ~
 
-The default provider is DuckDuckGo, which works without an API key. Tavily and
-Serply need one, and if it isn't set, every search fails.
+The default provider is DuckDuckGo, which works without an API key. WebRouter
+also works without one, through the WebRouter
+<https://github.com/Nimbleway/webrouter> command line tool. Tavily and Serply
+need a key, and if it isn't set, every search fails.
 
   -----------------------------------------------------------------------
   Adapter                 API key                 Notes
@@ -2789,6 +2791,12 @@ Serply need one, and if it isn't set, every search fails.
 
   serply                  SERPLY_API_KEY          Google results. Returns
                                                   at most 10 per search
+
+  webrouter               None                    Runs the webrouter
+                                                  command, which picks a
+                                                  free search backend and
+                                                  returns page text for
+                                                  each result
   -----------------------------------------------------------------------
 To pick one:
 
@@ -2822,6 +2830,25 @@ To pick one:
             ["web_search"] = {
               opts = {
                 adapter = "serply",
+              },
+            },
+          },
+        },
+      },
+    })
+<
+
+**WebRouter**
+
+>lua
+    -- Needs the webrouter command: uv tool install webrouter
+    require("codecompanion").setup({
+      interactions = {
+        chat = {
+          tools = {
+            ["web_search"] = {
+              opts = {
+                adapter = "webrouter",
               },
             },
           },
@@ -2900,7 +2927,7 @@ page, give it |codecompanion--fetching-a-page| too.
 SEARCH OPTIONS
 
 The tool passes the options in `opts.opts` to the adapter. The defaults are
-below, and only apply to Tavily and Serply:
+below, and only apply to Tavily, Serply and WebRouter:
 
 >lua
     require("codecompanion").setup({
@@ -2927,14 +2954,14 @@ below, and only apply to Tavily and Serply:
   -----------------------------------------------------------------------
   Option                  Adapter                 Description
   ----------------------- ----------------------- -----------------------
-  max_results             Tavily, Serply          Number of results to
-                                                  return
+  max_results             Tavily, Serply,         Number of results to
+                          WebRouter               return
 
   topic                   Tavily, Serply          "news" searches news
                                                   only
 
-  time_range              Tavily, Serply          Only return results
-                                                  from the last "day",
+  time_range              Tavily, Serply,         Only return results
+                          WebRouter               from the last "day",
                                                   "week", "month" or
                                                   "year"
 
@@ -2953,6 +2980,14 @@ below, and only apply to Tavily and Serply:
 
   hl                      Serply                  Interface language,
                                                   such as "en"
+
+  max_cost                WebRouter               Most to spend per
+                                                  search, in US dollars.
+                                                  The default 0 keeps
+                                                  WebRouter on free
+                                                  backends, even when a
+                                                  provider key such as
+                                                  TAVILY_API_KEY is set
   -----------------------------------------------------------------------
 
 PROVIDER WEB SEARCH ~
@@ -7356,8 +7391,9 @@ Chat Completions. For llama.cpp, LM Studio and other servers that speak the
 OpenAI API, extend `openai_compatible`, as covered in
 |codecompanion-guides-openai-compatible-providers|.
 
-The `duckduckgo`, `jina`, `markitdown`, `serply` and `tavily` adapters power
-the |codecompanion-guides-web-search| and fetch tools rather than chat.
+The `duckduckgo`, `jina`, `markitdown`, `serply`, `tavily` and `webrouter`
+adapters power the |codecompanion-guides-web-search| and fetch tools rather
+than chat.
 
 
 CHANGING THE DEFAULT ADAPTER ~
@@ -9207,11 +9243,12 @@ The |codecompanion-usage-chat-buffer-agents-tools-web-search| tool searches
 with an adapter:
 
   Adapter      Description
-  ------------ -------------------------------------
+  ------------ -----------------------------------------------
   duckduckgo   The default, with no API key needed
   jina         API key optional
   serply       Needs SERPLY_API_KEY
   tavily       Needs TAVILY_API_KEY
+  webrouter    No API key needed. Runs the webrouter command
 To change the adapter, and pass options to it:
 
 >lua

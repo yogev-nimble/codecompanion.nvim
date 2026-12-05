@@ -31,7 +31,7 @@ An _adapter_ connects CodeCompanion to an LLM provider or an agent. HTTP adapter
 
 `gemini` uses Google's Interactions API and `gemini_legacy` uses `generateContent`. `openai` uses the Responses API and `openai_legacy` uses Chat Completions. For llama.cpp, LM Studio and other servers that speak the OpenAI API, extend `openai_compatible`, as covered in [Connecting an OpenAI-Compatible Provider](/guides/openai-compatible-providers).
 
-The `duckduckgo`, `jina`, `markitdown`, `serply` and `tavily` adapters power the [web search](/guides/web-search) and fetch tools rather than chat.
+The `duckduckgo`, `jina`, `markitdown`, `serply`, `tavily` and `webrouter` adapters power the [web search](/guides/web-search) and fetch tools rather than chat.
 
 ## Changing the Default Adapter
 
